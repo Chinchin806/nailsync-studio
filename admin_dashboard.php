@@ -1,6 +1,3 @@
-
-admin_dashboard.php
-100%
 <?php
 function nailsync_start_session(): void
 {
