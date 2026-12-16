@@ -1,5 +1,6 @@
-
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 function nailsync_start_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
