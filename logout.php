@@ -1,6 +1,3 @@
-
-logout.php
-100%
 <?php
 session_start();
 
