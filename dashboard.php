@@ -284,7 +284,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action']) && $_POST['
     } else {
         try {
             $paymentStatus = 'Pending Verification';
-            $apptStatus    = 'Pending';
+            $apptStatus    = 'Pending Review';
 
             $insAppt = $pdo->prepare("
                 INSERT INTO appointments
@@ -316,7 +316,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action']) && $_POST['
             }
         } catch (PDOException $e) {
             error_log('NailSync create_booking error: ' . $e->getMessage());
-            $message = "Could not save appointment due to a database status format issue. Please check the appointments table `status` column.";
+            $message = "Could not save appointment due to a database status format issue. Please verify the appointments table `status` ENUM values.";
             $alert_class = "alert-danger";
         }
     }
@@ -383,7 +383,7 @@ try {
     $stmtAppts->execute([$user_id]);
     $appointments = $stmtAppts->fetchAll(PDO::FETCH_ASSOC);
     foreach ($appointments as $appt) {
-        $st = strtolower(trim($appt['status'] ?? 'pending'));
+        $st = strtolower(trim($appt['status'] ?? 'pending review'));
         if ($st !== 'cancelled' && $st !== 'rejected' && $st !== 'declined' && $st !== 'completed') {
             $activeAppointmentsCount++;
         }
@@ -414,14 +414,14 @@ try {
 }
 
 foreach ($appointments as $appt) {
-    $st = strtolower(trim($appt['status'] ?? 'pending'));
+    $st = strtolower(trim($appt['status'] ?? 'pending review'));
     if ($st === 'cancelled' || $st === 'rejected' || $st === 'declined') continue;
     $dKey = trim($appt['appointment_date'] ?? '');
     if ($dKey !== '') {
         $clientApptsByDate[$dKey][] = [
             'service'   => $appt['service'] ?? 'Nail Service',
             'time_slot' => $appt['time_slot'] ?? '',
-            'status'    => $appt['status'] ?? 'Pending'
+            'status'    => $appt['status'] ?? 'Pending Review'
         ];
     }
 }
@@ -520,16 +520,6 @@ if ($topLocation === '') {
         .right-calendar-rail { position: sticky; top: 20px; }
         .page-heading { font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #fff; }
         .glass-panel { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 24px; padding: 22px; backdrop-filter: blur(20px); margin-bottom: 20px; }
-        .filter-pills-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-        .filter-pill-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.78); border-radius: 999px; padding: 6px 14px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; transition: 0.2s; }
-        .filter-pill-btn.active { background: linear-gradient(135deg, #ec4899, #db2777); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35); }
-        .brochure-filter-bar { display: flex; flex-direction: column; gap: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px; padding: 12px 14px; margin-bottom: 18px; }
-        .brochure-filter-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-        .brochure-filter-group { display: flex; flex-direction: column; gap: 4px; }
-        .brochure-filter-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #f9a8d4; }
-        .brochure-filter-select { width: 100%; padding: 8px 12px; border-radius: 11px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; outline: none; cursor: pointer; }
-        .brochure-filter-select option { background: #1c1019; color: #fff; }
-        .filter-empty-msg { display: none; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.14); text-align: center; }
         .rules-intro-box { background: rgba(236, 72, 153, 0.11); border: 1px solid rgba(244, 114, 182, 0.32); border-radius: 18px; padding: 16px 18px; margin-bottom: 18px; line-height: 1.55; }
         .rules-intro-title { font-size: 14.5px; font-weight: 700; color: #f9a8d4; margin-bottom: 6px; }
         .rules-intro-copy { font-size: 13px; color: rgba(255, 255, 255, 0.85); }
@@ -550,9 +540,6 @@ if ($topLocation === '') {
         .cal-nav-btns { display: flex; gap: 6px; }
         .cal-nav-btn { width: 28px; height: 28px; border-radius: 9px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); color: #fff; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .cal-clock-bar { font-size: 11.5px; color: rgba(255, 255, 255, 0.68); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 8px 11px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .cal-legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: rgba(255, 255, 255, 0.62); margin-bottom: 10px; }
-        .cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
-        .cal-legend-swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
         .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-bottom: 6px; }
         .cal-weekday { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.5); padding: 4px 0; }
         .cal-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -561,11 +548,8 @@ if ($topLocation === '') {
         .cal-day.today { border-color: rgba(244, 114, 182, 0.7); color: #f9a8d4; }
         .cal-day.full-day { background: rgba(244, 63, 94, 0.16); border-color: rgba(251, 113, 133, 0.38); color: #fecdd3; }
         .cal-day.selected { background: linear-gradient(135deg, #ec4899, #db2777); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4); }
-        .cal-event-dot { width: 5px; height: 5px; border-radius: 50%; background: #4ade80; margin-top: 2px; }
-        .cal-event-dot.full { background: #fb7185; }
         .cal-detail-card { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
         .cal-selected-date { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px; }
-        .cal-appt-pill { background: rgba(236, 72, 153, 0.15); border: 1px solid rgba(244, 114, 182, 0.3); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; font-size: 11.5px; }
         .cal-slot-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
         .cal-slot-chip { font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 9px; border: 1px solid rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.12); color: #86efac; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
         .cal-slot-chip.taken { border-color: rgba(248, 113, 113, 0.3); background: rgba(248, 113, 113, 0.12); color: #fca5a5; cursor: not-allowed; text-decoration: line-through; }
@@ -632,23 +616,16 @@ if ($topLocation === '') {
         .field-box input[readonly] { background: rgba(255, 255, 255, 0.03); color: rgba(255, 255, 255, 0.55); cursor: not-allowed; }
         .field-box select option { background: #1c1019; color: #fff; }
         .field-box textarea { min-height: 82px; resize: vertical; }
-        .field-note { font-size: 11px; color: rgba(255, 255, 255, 0.48); margin-top: 5px; }
         .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
         .pink-btn { background: linear-gradient(135deg, #ec4899, #db2777); color: #fff; border: none; border-radius: 14px; padding: 11px 20px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 8px 18px rgba(236, 72, 153, 0.35); white-space: nowrap; }
         .pink-btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .reply-form { display: flex; gap: 12px; margin-bottom: 18px; }
         .reply-form input { flex: 1; padding: 12px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; font-size: 13.5px; outline: none; }
         .msg-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
-        .msg-card.reminder-card { background: rgba(236, 72, 153, 0.08); border-color: rgba(244, 114, 182, 0.28); }
         .msg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-        .msg-sender-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .msg-sender { font-size: 12.5px; font-weight: 600; color: #f472b6; }
-        .msg-badge { font-size: 10.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); }
-        .msg-badge.reminder { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.35); }
         .msg-time { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
         .msg-body { font-size: 13.5px; color: rgba(255, 255, 255, 0.9); line-height: 1.5; }
-        .msg-meta-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 11.5px; color: rgba(255, 255, 255, 0.65); }
-        .msg-action-link { font-size: 11.5px; font-weight: 600; color: #f472b6; text-decoration: none; }
         .sched-item { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
         .sched-card-rich { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 18px; padding: 16px 18px; margin-bottom: 12px; }
         .sched-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -675,7 +652,7 @@ if ($topLocation === '') {
         .btn-ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; border-radius: 14px; padding: 11px 18px; font-size: 13px; cursor: pointer; }
         @media (max-width: 1120px) { .content-container { grid-template-columns: minmax(0, 1fr); } .right-calendar-rail { position: static; } }
         @media (max-width: 860px) { .stats-row { grid-template-columns: 1fr; } }
-        @media (max-width: 768px) { .app-shell { flex-direction: column; } .left-sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); } .grid-2, .brochure-grid, .slot-row, .payment-breakdown-grid, .brochure-filter-controls { grid-template-columns: 1fr; } .top-bar { flex-wrap: wrap; } }
+        @media (max-width: 768px) { .app-shell { flex-direction: column; } .left-sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); } .grid-2, .brochure-grid, .slot-row, .payment-breakdown-grid { grid-template-columns: 1fr; } .top-bar { flex-wrap: wrap; } }
     </style>
 </head>
 <body>
@@ -803,7 +780,7 @@ if ($topLocation === '') {
                                                 </div>
                                                 <div class="sched-badges">
                                                     <span class="payment-badge <?php echo $isVerified ? 'verified' : ''; ?>"><?php echo htmlspecialchars($payStatus); ?></span>
-                                                    <span class="status-badge"><?php echo htmlspecialchars($appt['status'] ?? 'Pending'); ?></span>
+                                                    <span class="status-badge"><?php echo htmlspecialchars($appt['status'] ?? 'Pending Review'); ?></span>
                                                 </div>
                                             </div>
                                             <div class="payment-breakdown-grid">
@@ -904,7 +881,7 @@ if ($topLocation === '') {
                                             <div style="font-weight:600;font-size:14px;"><?php echo htmlspecialchars($appt['service'] ?? 'Nail Service'); ?></div>
                                             <div style="font-size:12px;color:rgba(255,255,255,0.65);"><?php echo htmlspecialchars(($appt['appointment_date'] ?? '') . ' • ' . ($appt['time_slot'] ?? '') . ' • Ref: ' . ($appt['deposit_ref'] ?? '')); ?></div>
                                         </div>
-                                        <span class="status-badge"><?php echo htmlspecialchars($appt['status'] ?? 'Pending'); ?></span>
+                                        <span class="status-badge"><?php echo htmlspecialchars($appt['status'] ?? 'Pending Review'); ?></span>
                                     </div>
                                 <?php endforeach; ?>
                             <?php endif; ?>
