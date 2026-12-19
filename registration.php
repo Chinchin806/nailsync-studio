@@ -27,28 +27,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
     $confirm_pwd  = $_POST['confirm_password'];
     $agree_terms  = isset($_POST['agree_terms']);
     $profile_pic  = 'default.png';
+    $upload_note  = "";
 
     if (!$agree_terms) {
         $message = "You must agree to the Terms & Conditions and Data Privacy Notice.";
         $alert_class = "alert-danger";
     }
 
-    if (empty($message) && isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] === UPLOAD_ERR_OK) {
-        $fileTmpPath = $_FILES['profile_pic']['tmp_name'];
-        $fileName    = $_FILES['profile_pic']['name'];
-        $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    if (empty($message) && isset($_FILES['profile_pic']) && $_FILES['profile_pic']['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($_FILES['profile_pic']['error'] === UPLOAD_ERR_OK) {
+            $fileTmpPath = $_FILES['profile_pic']['tmp_name'];
+            $fileName    = $_FILES['profile_pic']['name'];
+            $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
-        if (in_array($fileExtension, $allowedExtensions)) {
-            $uploadFileDir = './uploads/';
-            if (!is_dir($uploadFileDir)) mkdir($uploadFileDir, 0755, true);
-            $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
-            if (move_uploaded_file($fileTmpPath, $uploadFileDir . $newFileName)) {
-                $profile_pic = $newFileName;
+            if (in_array($fileExtension, $allowedExtensions)) {
+                $uploadFileDir = __DIR__ . '/uploads/';
+                if (!is_dir($uploadFileDir)) {
+                    @mkdir($uploadFileDir, 0775, true);
+                }
+
+                if (is_dir($uploadFileDir) && is_writable($uploadFileDir)) {
+                    $newFileName = md5(time() . $fileName . bin2hex(random_bytes(4))) . '.' . $fileExtension;
+                    if (@move_uploaded_file($fileTmpPath, $uploadFileDir . $newFileName)) {
+                        $profile_pic = $newFileName;
+                    } else {
+                        $upload_note = " (Profile photo could not be saved on this server; default avatar was used.)";
+                    }
+                } else {
+                    $upload_note = " (Profile photo storage is read-only on this server; default avatar was used.)";
+                }
+            } else {
+                $message = "Invalid image format. Allowed: JPG, JPEG, PNG, WEBP, GIF.";
+                $alert_class = "alert-danger";
             }
         } else {
-            $message = "Invalid image format. Allowed: JPG, JPEG, PNG, WEBP, GIF.";
-            $alert_class = "alert-danger";
+            $upload_note = " (Profile photo upload was skipped; default avatar was used.)";
         }
     }
 
@@ -70,7 +84,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
                 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
                 $insertStmt = $pdo->prepare("INSERT INTO clients (firstname, middlename, surname, contact, province, municipality, barangay, street, email, password, role, profile_pic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'client', ?)");
                 if ($insertStmt->execute([$firstname, $middlename, $surname, $contact, $province, $municipality, $barangay, $street, $email, $hashed_password, $profile_pic])) {
-                    $message = "Registration successful! You may now log in.";
+                    $message = "Registration successful! You may now log in." . $upload_note;
                     $alert_class = "alert-success";
                 } else {
                     $message = "Failed to register account. Please try again.";
@@ -220,7 +234,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
         </div>
 
         <?php if($message != ""): ?>
-            <div class="alert <?php echo $alert_class; ?>"><?php echo $message; ?></div>
+            <div class="alert <?php echo $alert_class; ?>"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></div>
         <?php endif; ?>
 
         <div class="auth-switch">
@@ -286,7 +300,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
                 <span class="icon-left">📍</span>
                 <input type="text" name="barangay" list="barangay-suggestions" placeholder="Barangay (type or pick suggestion)" autocomplete="off" required>
             </div>
-            
 
             <div class="input-group">
                 <span class="icon-left">🏠</span>
