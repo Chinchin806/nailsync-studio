@@ -29,6 +29,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
     $profile_pic  = 'default.png';
     $upload_note  = "";
 
+    if ($province === '__other__') {
+        $province = '';
+    }
+    if ($municipality === '__other__') {
+        $municipality = '';
+    }
+    if ($barangay === '__other__') {
+        $barangay = '';
+    }
+
     if (!$agree_terms) {
         $message = "You must agree to the Terms & Conditions and Data Privacy Notice.";
         $alert_class = "alert-danger";
