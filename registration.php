@@ -301,62 +301,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
                 <input type="text" name="barangay" list="barangay-suggestions" placeholder="Barangay (type or pick suggestion)" autocomplete="off" required>
             </div>
 
-            <div class="input-group">
-                <span class="icon-left">🏠</span>
-                <input type="text" name="street" placeholder="Street / Purok (e.g. Purok 1, Icecreaman Plaza)" required>
-            </div>
-
-            <datalist id="province-suggestions">
-                <option value="Iloilo">
-                <option value="Capiz">
-                <option value="Aklan">
-                <option value="Antique">
-                <option value="Guimaras">
-                <option value="Negros Occidental">
-                <option value="Masbate">
-            </datalist>
-
-            <datalist id="municipality-suggestions">
-                <option value="Estancia">
-                <option value="Balasan">
-                <option value="Carles">
-                <option value="Batad">
-                <option value="San Dionisio">
-                <option value="Sara">
-                <option value="Ajuy">
-                <option value="Concepcion">
-                <option value="Lemery">
-                <option value="Iloilo City">
-            </datalist>
-
-            <datalist id="barangay-suggestions">
-                <option value="Bayas">
-                <option value="Bayuyan">
-                <option value="Botongon">
-                <option value="Bulaqueña">
-                <option value="Calapdan">
-                <option value="Cano-an">
-                <option value="Daan Banua">
-                <option value="Daculan">
-                <option value="Gogo">
-                <option value="Jolog">
-                <option value="Loguingot">
-                <option value="Lonoy">
-                <option value="Lumbia">
-                <option value="Malbog">
-                <option value="Manipulon">
-                <option value="Pa-on">
-                <option value="Poblacion Zone 1">
-                <option value="Poblacion Zone II">
-                <option value="Poblacion Zone III">
-                <option value="San Roque">
-                <option value="Santa Ana">
-                <option value="Tabu-an">
-                <option value="Tacbuyan">
-                <option value="Tanza">
-                <option value="Villa Pani-an">
-            </datalist>
-
+    
             <div class="section-label">Account Security</div>
             <div class="input-group">
                 <span class="icon-left">@</span>
