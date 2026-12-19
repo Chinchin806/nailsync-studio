@@ -14,17 +14,17 @@ try {
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['action'] == 'register') {
-    $firstname    = trim($_POST['firstname']);
-    $middlename   = trim($_POST['middlename']);
-    $surname      = trim($_POST['surname']);
-    $contact      = preg_replace('/\D/', '', trim($_POST['contact']));
-    $province     = trim($_POST['province'] ?? '');
-    $municipality = trim($_POST['municipality'] ?? '');
-    $barangay     = trim($_POST['barangay'] ?? '');
-    $street       = trim($_POST['street']);
-    $email        = trim($_POST['email']);
-    $password     = $_POST['password'];
-    $confirm_pwd  = $_POST['confirm_password'];
+    $firstname    = trim((string)($_POST['firstname'] ?? ''));
+    $middlename   = trim((string)($_POST['middlename'] ?? ''));
+    $surname      = trim((string)($_POST['surname'] ?? ''));
+    $contact      = preg_replace('/\D/', '', trim((string)($_POST['contact'] ?? '')));
+    $province     = trim((string)($_POST['province'] ?? ''));
+    $municipality = trim((string)($_POST['municipality'] ?? ''));
+    $barangay     = trim((string)($_POST['barangay'] ?? ''));
+    $street       = trim((string)($_POST['street'] ?? ''));
+    $email        = trim((string)($_POST['email'] ?? ''));
+    $password     = (string)($_POST['password'] ?? '');
+    $confirm_pwd  = (string)($_POST['confirm_password'] ?? '');
     $agree_terms  = isset($_POST['agree_terms']);
     $profile_pic  = 'default.png';
     $upload_note  = "";
@@ -147,18 +147,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
         #profile_pic { display: none; }
 
         .section-label { font-size: 11px; font-weight: 600; color: #f472b6; margin: 15px 0 6px 4px; text-transform: uppercase; letter-spacing: 0.8px; }
-        .field-hint { font-size: 11px; color: rgba(255, 255, 255, 0.5); margin: -8px 0 12px 10px; }
 
         .input-group { position: relative; margin-bottom: 14px; }
-        .input-group input {
+        .input-group input,
+        .input-group select {
             width: 100%; padding: 14px 16px 14px 44px;
             background: rgba(255, 255, 255, 0.08) !important;
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 18px; font-size: 13.5px; color: #fff !important;
             font-family: 'Plus Jakarta Sans', sans-serif; outline: none; transition: 0.3s;
         }
+        .input-group select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 38px;
+            cursor: pointer;
+            background-image: linear-gradient(45deg, transparent 50%, rgba(255,255,255,0.75) 50%), linear-gradient(135deg, rgba(255,255,255,0.75) 50%, transparent 50%);
+            background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+        }
+        .input-group select option {
+            background-color: #1e1220;
+            color: #fff;
+        }
         .input-group input::placeholder { color: rgba(255, 255, 255, 0.45); }
-        .input-group input:focus {
+        .input-group input:focus,
+        .input-group select:focus {
             background: rgba(255, 255, 255, 0.15) !important;
             border-color: rgba(244, 114, 182, 0.8);
             box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
@@ -172,12 +187,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
             transition: background-color 5000s ease-in-out 0s;
             box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2) !important;
         }
-        .icon-left { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 15px; color: rgba(255, 255, 255, 0.7); z-index: 2; }
+        .icon-left { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 15px; color: rgba(255, 255, 255, 0.7); z-index: 2; pointer-events: none; }
 
         .row-group { display: flex; gap: 12px; }
         .row-group .input-group.col-middle { flex: 1.25; }
         .row-group .input-group.col-surname { flex: 1; }
         .row-group .input-group.half-col { flex: 1; }
+
+        .custom-address-input { margin-top: 8px; }
 
         .password-strength { font-size: 11px; margin: -4px 0 12px 12px; color: rgba(255,255,255,0.6); }
         .strength-meter { height: 4px; width: 100%; background: rgba(255,255,255,0.15); border-radius: 2px; margin-top: 4px; overflow: hidden; }
@@ -288,20 +305,41 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
             <div class="row-group">
                 <div class="input-group half-col">
                     <span class="icon-left">🗺️</span>
-                    <input type="text" name="province" list="province-suggestions" placeholder="Province" autocomplete="off" required>
+                    <select id="province-select" name="province" onchange="handleProvinceChange()" required>
+                        <option value="" disabled selected>Select Province</option>
+                        <option value="Iloilo">Iloilo</option>
+                        <option value="Capiz">Capiz</option>
+                        <option value="Aklan">Aklan</option>
+                        <option value="Antique">Antique</option>
+                        <option value="Guimaras">Guimaras</option>
+                        <option value="Negros Occidental">Negros Occidental</option>
+                        <option value="Masbate">Masbate</option>
+                        <option value="__other__">Other (type manually)</option>
+                    </select>
+                    <input type="text" id="province-custom" class="custom-address-input" placeholder="Enter province" style="display:none;">
                 </div>
                 <div class="input-group half-col">
                     <span class="icon-left">🏙️</span>
-                    <input type="text" name="municipality" list="municipality-suggestions" placeholder="Municipality" autocomplete="off" required>
+                    <select id="municipality-select" name="municipality" onchange="handleMunicipalityChange()" required>
+                        <option value="" disabled selected>Select Municipality</option>
+                    </select>
+                    <input type="text" id="municipality-custom" class="custom-address-input" placeholder="Enter municipality" style="display:none;">
                 </div>
             </div>
 
             <div class="input-group">
                 <span class="icon-left">📍</span>
-                <input type="text" name="barangay" list="barangay-suggestions" placeholder="Barangay (type or pick suggestion)" autocomplete="off" required>
+                <select id="barangay-select" name="barangay" onchange="handleBarangayChange()" required>
+                    <option value="" disabled selected>Select Barangay</option>
+                </select>
+                <input type="text" id="barangay-custom" class="custom-address-input" placeholder="Enter barangay" style="display:none;">
             </div>
 
-    
+            <div class="input-group">
+                <span class="icon-left">🏠</span>
+                <input type="text" name="street" placeholder="Street / Purok (e.g. Purok 1, Icecreaman Plaza)" required>
+            </div>
+
             <div class="section-label">Account Security</div>
             <div class="input-group">
                 <span class="icon-left">@</span>
@@ -352,6 +390,133 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['a
     </div>
 
     <script>
+        const addressData = {
+            "Iloilo": {
+                "Estancia": [
+                    "Bayas", "Bayuyan", "Botongon", "Bulaqueña", "Calapdan", "Cano-an",
+                    "Daan Banua", "Daculan", "Gogo", "Jolog", "Loguingot", "Lonoy",
+                    "Lumbia", "Malbog", "Manipulon", "Pa-on", "Poblacion Zone 1",
+                    "Poblacion Zone II", "Poblacion Zone III", "San Roque", "Santa Ana",
+                    "Tabu-an", "Tacbuyan", "Tanza", "Villa Pani-an"
+                ],
+                "Balasan": ["Poblacion", "Camambugan", "Lawis", "Quiasan"],
+                "Carles": ["Poblacion", "Bancal", "Gigantes", "Granada"],
+                "Batad": ["Poblacion", "Binon-an", "Tanao"],
+                "San Dionisio": ["Poblacion", "Bongco", "Tamis-ac"],
+                "Sara": ["Poblacion", "Ferraris", "Preciosa"],
+                "Ajuy": ["Poblacion", "Culasi", "Pili"],
+                "Concepcion": ["Poblacion", "Lo-ong", "Malangabang"],
+                "Lemery": ["Poblacion", "Bankal", "Sincong"],
+                "Iloilo City": ["Arevalo", "City Proper", "Jaro", "La Paz", "Mandurriao", "Molo"]
+            },
+            "Capiz": { "Roxas City": [], "Pilar": [], "President Roxas": [] },
+            "Aklan": { "Kalibo": [], "Malay": [], "Numancia": [] },
+            "Antique": { "San Jose de Buenavista": [], "Sibalom": [], "Culasi": [] },
+            "Guimaras": { "Jordan": [], "Buenavista": [], "Nueva Valencia": [] },
+            "Negros Occidental": { "Bacolod City": [], "Silay": [], "Talisay": [] },
+            "Masbate": { "Masbate City": [], "San Pascual": [], "Claveria": [] }
+        };
+
+        function populateSelect(selectEl, items, placeholderText) {
+            selectEl.innerHTML = "";
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.disabled = true;
+            defaultOpt.selected = true;
+            defaultOpt.textContent = placeholderText;
+            selectEl.appendChild(defaultOpt);
+
+            items.forEach(item => {
+                const opt = document.createElement("option");
+                opt.value = item;
+                opt.textContent = item;
+                selectEl.appendChild(opt);
+            });
+
+            const otherOpt = document.createElement("option");
+            otherOpt.value = "__other__";
+            otherOpt.textContent = "Other (type manually)";
+            selectEl.appendChild(otherOpt);
+        }
+
+        function syncFieldNames(selectEl, customInput) {
+            const isOther = selectEl.value === "__other__";
+            customInput.style.display = isOther ? "block" : "none";
+            customInput.required = isOther;
+            if (isOther) {
+                selectEl.removeAttribute("name");
+                customInput.setAttribute("name", selectEl.dataset.fieldName);
+            } else {
+                customInput.removeAttribute("name");
+                selectEl.setAttribute("name", selectEl.dataset.fieldName);
+                customInput.value = "";
+            }
+        }
+
+        function handleProvinceChange() {
+            const provSelect = document.getElementById("province-select");
+            const provCustom = document.getElementById("province-custom");
+            const muniSelect = document.getElementById("municipality-select");
+            const muniCustom = document.getElementById("municipality-custom");
+            const brgySelect = document.getElementById("barangay-select");
+            const brgyCustom = document.getElementById("barangay-custom");
+
+            syncFieldNames(provSelect, provCustom);
+
+            if (provSelect.value === "__other__" || !addressData[provSelect.value]) {
+                populateSelect(muniSelect, [], "Select Municipality");
+                muniSelect.value = "__other__";
+                syncFieldNames(muniSelect, muniCustom);
+
+                populateSelect(brgySelect, [], "Select Barangay");
+                brgySelect.value = "__other__";
+                syncFieldNames(brgySelect, brgyCustom);
+                return;
+            }
+
+            const municipalities = Object.keys(addressData[provSelect.value]);
+            populateSelect(muniSelect, municipalities, "Select Municipality");
+            syncFieldNames(muniSelect, muniCustom);
+
+            populateSelect(brgySelect, [], "Select Barangay");
+            syncFieldNames(brgySelect, brgyCustom);
+        }
+
+        function handleMunicipalityChange() {
+            const provSelect = document.getElementById("province-select");
+            const muniSelect = document.getElementById("municipality-select");
+            const muniCustom = document.getElementById("municipality-custom");
+            const brgySelect = document.getElementById("barangay-select");
+            const brgyCustom = document.getElementById("barangay-custom");
+
+            syncFieldNames(muniSelect, muniCustom);
+
+            const barangays = addressData[provSelect.value]?.[muniSelect.value] || [];
+            if (muniSelect.value === "__other__" || barangays.length === 0) {
+                populateSelect(brgySelect, [], "Select Barangay");
+                brgySelect.value = "__other__";
+                syncFieldNames(brgySelect, brgyCustom);
+                return;
+            }
+
+            populateSelect(brgySelect, barangays, "Select Barangay");
+            syncFieldNames(brgySelect, brgyCustom);
+        }
+
+        function handleBarangayChange() {
+            const brgySelect = document.getElementById("barangay-select");
+            const brgyCustom = document.getElementById("barangay-custom");
+            syncFieldNames(brgySelect, brgyCustom);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("province-select").dataset.fieldName = "province";
+            document.getElementById("municipality-select").dataset.fieldName = "municipality";
+            document.getElementById("barangay-select").dataset.fieldName = "barangay";
+            populateSelect(document.getElementById("municipality-select"), [], "Select Municipality");
+            populateSelect(document.getElementById("barangay-select"), [], "Select Barangay");
+        });
+
         function sanitizeContactInput(input) {
             const digitsOnly = input.value.replace(/\D/g, '').slice(0, 11);
             if (input.value !== digitsOnly) {
